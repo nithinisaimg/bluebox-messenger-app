@@ -9,14 +9,23 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as PermissionsRouteImport } from './routes/permissions'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppIndexRouteImport } from './routes/app.index'
+import { Route as ChatIdRouteImport } from './routes/chat.$id'
+import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppNearbyRouteImport } from './routes/app.nearby'
 import { Route as AppGroupsRouteImport } from './routes/app.groups'
+import { Route as AppFilesRouteImport } from './routes/app.files'
 import { Route as AppChatsRouteImport } from './routes/app.chats'
 
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PermissionsRoute = PermissionsRouteImport.update({
   id: '/permissions',
   path: '/permissions',
@@ -37,6 +46,16 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const ChatIdRoute = ChatIdRouteImport.update({
+  id: '/chat/$id',
+  path: '/chat/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppNearbyRoute = AppNearbyRouteImport.update({
   id: '/nearby',
   path: '/nearby',
@@ -45,6 +64,11 @@ const AppNearbyRoute = AppNearbyRouteImport.update({
 const AppGroupsRoute = AppGroupsRouteImport.update({
   id: '/groups',
   path: '/groups',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFilesRoute = AppFilesRouteImport.update({
+  id: '/files',
+  path: '/files',
   getParentRoute: () => AppRoute,
 } as any)
 const AppChatsRoute = AppChatsRouteImport.update({
@@ -57,17 +81,25 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
   '/permissions': typeof PermissionsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/app/chats': typeof AppChatsRoute
+  '/app/files': typeof AppFilesRoute
   '/app/groups': typeof AppGroupsRoute
   '/app/nearby': typeof AppNearbyRoute
+  '/app/settings': typeof AppSettingsRoute
+  '/chat/$id': typeof ChatIdRoute
   '/app/': typeof AppIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/permissions': typeof PermissionsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/app/chats': typeof AppChatsRoute
+  '/app/files': typeof AppFilesRoute
   '/app/groups': typeof AppGroupsRoute
   '/app/nearby': typeof AppNearbyRoute
+  '/app/settings': typeof AppSettingsRoute
+  '/chat/$id': typeof ChatIdRoute
   '/app': typeof AppIndexRoute
 }
 export interface FileRoutesById {
@@ -75,9 +107,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
   '/permissions': typeof PermissionsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/app/chats': typeof AppChatsRoute
+  '/app/files': typeof AppFilesRoute
   '/app/groups': typeof AppGroupsRoute
   '/app/nearby': typeof AppNearbyRoute
+  '/app/settings': typeof AppSettingsRoute
+  '/chat/$id': typeof ChatIdRoute
   '/app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
@@ -86,26 +122,38 @@ export interface FileRouteTypes {
     | '/'
     | '/app'
     | '/permissions'
+    | '/sitemap.xml'
     | '/app/chats'
+    | '/app/files'
     | '/app/groups'
     | '/app/nearby'
+    | '/app/settings'
+    | '/chat/$id'
     | '/app/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/permissions'
+    | '/sitemap.xml'
     | '/app/chats'
+    | '/app/files'
     | '/app/groups'
     | '/app/nearby'
+    | '/app/settings'
+    | '/chat/$id'
     | '/app'
   id:
     | '__root__'
     | '/'
     | '/app'
     | '/permissions'
+    | '/sitemap.xml'
     | '/app/chats'
+    | '/app/files'
     | '/app/groups'
     | '/app/nearby'
+    | '/app/settings'
+    | '/chat/$id'
     | '/app/'
   fileRoutesById: FileRoutesById
 }
@@ -113,10 +161,19 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   PermissionsRoute: typeof PermissionsRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ChatIdRoute: typeof ChatIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/permissions': {
       id: '/permissions'
       path: '/permissions'
@@ -145,6 +202,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/chat/$id': {
+      id: '/chat/$id'
+      path: '/chat/$id'
+      fullPath: '/chat/$id'
+      preLoaderRoute: typeof ChatIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/settings': {
+      id: '/app/settings'
+      path: '/settings'
+      fullPath: '/app/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/nearby': {
       id: '/app/nearby'
       path: '/nearby'
@@ -159,6 +230,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppGroupsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/files': {
+      id: '/app/files'
+      path: '/files'
+      fullPath: '/app/files'
+      preLoaderRoute: typeof AppFilesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/chats': {
       id: '/app/chats'
       path: '/chats'
@@ -171,15 +249,19 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppChatsRoute: typeof AppChatsRoute
+  AppFilesRoute: typeof AppFilesRoute
   AppGroupsRoute: typeof AppGroupsRoute
   AppNearbyRoute: typeof AppNearbyRoute
+  AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppChatsRoute: AppChatsRoute,
+  AppFilesRoute: AppFilesRoute,
   AppGroupsRoute: AppGroupsRoute,
   AppNearbyRoute: AppNearbyRoute,
+  AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
 }
 
@@ -189,7 +271,19 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   PermissionsRoute: PermissionsRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ChatIdRoute: ChatIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
