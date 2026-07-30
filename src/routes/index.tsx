@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { Bluetooth } from "lucide-react";
+import bluetoothIntro from "@/assets/bluetooth-intro.gif.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/")({
 function Splash() {
   const navigate = useNavigate();
   useEffect(() => {
-    const t = setTimeout(() => navigate({ to: "/permissions" }), 2200);
+    const t = setTimeout(() => navigate({ to: "/permissions" }), 3600);
     return () => clearTimeout(t);
   }, [navigate]);
 
@@ -29,9 +29,11 @@ function Splash() {
         <span className="absolute h-72 w-72 rounded-full border border-white/10 animate-bt-pulse [animation-delay:1.2s]" />
       </div>
       <div className="relative flex min-h-dvh flex-col items-center justify-center gap-6 px-6 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-card/60 shadow-2xl backdrop-blur">
-          <Bluetooth className="h-7 w-7" strokeWidth={1.5} />
-        </div>
+        <img
+          src={bluetoothIntro.url}
+          alt="BlueBox Bluetooth connecting animation"
+          className="h-44 w-44 object-contain mix-blend-screen animate-fade-up"
+        />
         <div className="animate-fade-up">
           <h1 className="text-5xl font-semibold tracking-tight">BlueBox</h1>
           <p className="mt-2 text-sm text-muted-foreground">Offline Bluetooth Messenger</p>
