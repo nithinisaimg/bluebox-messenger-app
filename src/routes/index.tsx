@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
-import bluetoothIntro from "@/assets/bluetooth-intro.gif.asset.json";
+import { useEffect, useRef } from "react";
+import bluetoothIntro from "@/assets/bluetooth-intro.mp4.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -16,16 +16,25 @@ export const Route = createFileRoute("/")({
 
 function Splash() {
   const navigate = useNavigate();
+  const videoRef = useRef<HTMLVideoElement>(null);
+
   useEffect(() => {
-    const t = setTimeout(() => navigate({ to: "/permissions" }), 2600);
+    const v = videoRef.current;
+    if (v) v.playbackRate = 2;
+    const t = setTimeout(() => navigate({ to: "/permissions" }), 3000);
     return () => clearTimeout(t);
   }, [navigate]);
 
   return (
     <main className="fixed inset-0 overflow-hidden bg-background text-foreground">
-      <img
+      <video
+        ref={videoRef}
         src={bluetoothIntro.url}
-        alt="BlueBox Bluetooth connecting animation"
+        autoPlay
+        muted
+        playsInline
+        preload="auto"
+        aria-label="BlueBox Bluetooth connecting animation"
         className="absolute inset-0 h-full w-full object-cover mix-blend-screen"
       />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 top-1/2 bg-gradient-to-t from-background via-background/70 to-transparent" />
