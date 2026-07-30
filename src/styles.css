@@ -183,5 +183,4 @@
   background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.06), transparent);
   background-size: 200% 100%;
   animation: shimmer 1.8s infinite;
-  }
 }
