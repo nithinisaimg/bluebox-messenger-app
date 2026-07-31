@@ -18,25 +18,34 @@ function AppLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
     <div className="relative mx-auto flex min-h-dvh w-full max-w-xl flex-col bg-background text-foreground">
-      <main className="flex-1 pb-24">
+      <main className="flex-1 pb-28">
         <Outlet />
       </main>
-      <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-xl px-4 pb-4">
-        <div className="glass flex items-center justify-between rounded-2xl px-2 py-2 shadow-2xl">
+      <nav aria-label="Primary" className="safe-bottom fixed inset-x-0 bottom-0 z-40 mx-auto max-w-xl px-4">
+        <div className="glass flex items-center justify-between rounded-sheet p-2 shadow-e4">
           {tabs.map((t) => {
             const active = pathname.startsWith(t.to);
             return (
               <Link
                 key={t.to}
                 to={t.to}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex flex-1 flex-col items-center gap-1 rounded-xl px-2 py-2 text-[10px] font-medium transition-colors",
-                  active ? "bg-white text-black" : "text-muted-foreground hover:text-foreground",
+                  "press focus-ring relative flex flex-1 flex-col items-center gap-1 rounded-btn px-2 py-2 text-[10px] font-medium",
+                  active
+                    ? "bg-foreground text-background shadow-e1"
+                    : "text-muted-foreground hover:bg-white/5 hover:text-foreground",
                 )}
                 aria-label={t.label}
               >
-                <t.icon className="h-5 w-5" strokeWidth={1.6} />
-                <span>{t.label}</span>
+                <t.icon
+                  className={cn(
+                    "h-5 w-5 transition-transform duration-300",
+                    active ? "-translate-y-px scale-110" : "scale-100",
+                  )}
+                  strokeWidth={active ? 2 : 1.6}
+                />
+                <span className="tracking-wide">{t.label}</span>
               </Link>
             );
           })}
