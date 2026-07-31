@@ -1,16 +1,17 @@
 import { cn } from "@/lib/utils";
 
-export function SignalBars({ bars = 3, className }: { bars?: number; className?: string }) {
+export function SignalBars({ bars = 3, className, animated }: { bars?: number; className?: string; animated?: boolean }) {
   return (
-    <span className={cn("inline-flex items-end gap-[2px]", className)} aria-label={`Signal ${bars}/4`}>
+    <span className={cn("inline-flex items-end gap-[2px]", className)} role="img" aria-label={`Signal strength ${bars} of 4`}>
       {[1, 2, 3, 4].map((i) => (
         <span
           key={i}
           className={cn(
-            "w-[3px] rounded-sm",
+            "w-[3px] rounded-sm origin-bottom transition-all duration-500",
             i <= bars ? "bg-foreground" : "bg-white/15",
+            animated && i <= bars && "animate-pulse",
           )}
-          style={{ height: `${i * 3 + 3}px` }}
+          style={{ height: `${i * 3 + 3}px`, animationDelay: `${i * 120}ms` }}
         />
       ))}
     </span>

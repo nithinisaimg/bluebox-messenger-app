@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { FileText, Image as ImageIcon, Video, Music, Mic, FileArchive, Package, File, Pause, Play, X, Check, RotateCw, Plus } from "lucide-react";
 import { ScreenHeader } from "@/components/bluebox/screen-header";
 import { files } from "@/lib/mock-data";
@@ -27,18 +28,26 @@ const kindIcon = {
   apk: Package,
 } as const;
 
+const filters = ["All", "Media", "Docs", "Audio"] as const;
+
 function FilesScreen() {
+  const [filter, setFilter] = useState<string>("All");
   return (
     <div className="relative px-6 pt-2">
       <ScreenHeader eyebrow="Transfers · Bluetooth" title="Files" subtitle={<span>2 active · 128 shared this week</span>} />
 
-      <div className="mb-5 grid grid-cols-4 gap-2">
-        {["All", "Media", "Docs", "Audio"].map((f, i) => (
+      <div className="mb-6 grid grid-cols-4 gap-2" role="tablist" aria-label="Filter files">
+        {filters.map((f) => (
           <button
             key={f}
+            role="tab"
+            aria-selected={filter === f}
+            onClick={() => setFilter(f)}
             className={cn(
-              "rounded-xl px-2 py-2 text-xs font-medium transition-colors",
-              i === 0 ? "bg-white text-black" : "border border-border bg-card text-muted-foreground hover:text-foreground",
+              "press focus-ring rounded-btn px-2 py-2.5 text-xs font-medium",
+              filter === f
+                ? "bg-foreground text-background shadow-e1"
+                : "border border-border bg-card text-muted-foreground hover:text-foreground",
             )}
           >
             {f}
@@ -46,15 +55,15 @@ function FilesScreen() {
         ))}
       </div>
 
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-4">
         {files.map((f, i) => {
           const Icon = kindIcon[f.kind] ?? File;
           const active = f.status === "in_progress" || f.status === "paused" || f.status === "waiting";
           return (
             <li key={f.id} className="animate-fade-up" style={{ animationDelay: `${i * 40}ms` }}>
-              <article className="rounded-2xl border border-border bg-card p-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted">
+              <article className="press rounded-card border border-border bg-card p-4 shadow-e1 hover:border-white/20 hover:shadow-e2">
+                <div className="flex items-center gap-4">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-btn bg-muted">
                     <Icon className="h-5 w-5" strokeWidth={1.5} />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -67,23 +76,33 @@ function FilesScreen() {
                 </div>
 
                 {active && (
-                  <div className="mt-3">
-                    <div className="h-1 overflow-hidden rounded-full bg-muted">
+                  <div className="mt-4">
+                    <div
+                      className="h-2 overflow-hidden rounded-full bg-muted"
+                      role="progressbar"
+                      aria-valuenow={f.status === "waiting" ? undefined : (f.progress ?? 0)}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label={`Transfer progress for ${f.name}`}
+                    >
                       <div
                         className={cn(
-                          "h-full rounded-full bg-white transition-all",
+                          "h-full rounded-full bg-foreground transition-[width] duration-700 ease-out",
                           f.status === "waiting" && "shimmer w-1/4",
                         )}
                         style={f.status !== "waiting" ? { width: `${f.progress ?? 0}%` } : undefined}
                       />
                     </div>
-                    <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
-                      <span>{f.speed ?? "—"} · ETA {f.eta ?? "—"}</span>
+                    <div className="mt-3 flex items-center justify-between gap-3 text-[11px] text-muted-foreground">
+                      <span className="truncate">
+                        {f.status !== "waiting" && <span className="text-foreground">{f.progress ?? 0}% · </span>}
+                        {f.speed ?? "—"} · ETA {f.eta ?? "—"}
+                      </span>
                       <div className="flex items-center gap-1.5">
-                        <button className="rounded-lg border border-border p-1.5 hover:bg-muted" aria-label="Toggle">
+                        <button className="press focus-ring rounded-lg border border-border p-2 hover:bg-muted hover:text-foreground" aria-label={f.status === "paused" ? "Resume transfer" : "Pause transfer"}>
                           {f.status === "paused" ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
                         </button>
-                        <button className="rounded-lg border border-border p-1.5 hover:bg-muted" aria-label="Cancel">
+                        <button className="press focus-ring rounded-lg border border-border p-2 hover:bg-muted hover:text-foreground" aria-label="Cancel transfer">
                           <X className="h-3 w-3" />
                         </button>
                       </div>
@@ -92,7 +111,7 @@ function FilesScreen() {
                 )}
 
                 {f.status === "failed" && (
-                  <button className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-[11px] text-muted-foreground hover:bg-muted">
+                  <button className="press focus-ring mt-4 inline-flex items-center gap-1.5 rounded-btn border border-border px-3 py-2 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground">
                     <RotateCw className="h-3 w-3" /> Retry transfer
                   </button>
                 )}
@@ -103,7 +122,7 @@ function FilesScreen() {
       </ul>
 
       <button
-        className="fixed bottom-24 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-2xl transition-transform hover:scale-[1.03]"
+        className="press focus-ring fixed bottom-28 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-e4 hover:scale-[1.03]"
         aria-label="Share file"
       >
         <Plus className="h-5 w-5" />
