@@ -20,12 +20,12 @@ function GroupsScreen() {
     <div className="relative px-6 pt-2">
       <ScreenHeader eyebrow="Mesh · Groups" title="Groups" subtitle={<span>{groups.length} groups · 36 online</span>} />
 
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-4">
         {groups.map((g, i) => (
           <li key={g.id} className="animate-fade-up" style={{ animationDelay: `${i * 40}ms` }}>
-            <article className="rounded-2xl border border-border bg-card p-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-muted text-sm font-medium">
+            <article className="press rounded-card border border-border bg-card p-4 shadow-e1 hover:border-white/20 hover:shadow-e2">
+              <div className="flex items-center gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium">
                   {g.initials}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -44,7 +44,7 @@ function GroupsScreen() {
                   ) : null}
                 </div>
               </div>
-              <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-[11px] text-muted-foreground">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-[11px] text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5">
                   <Users className="h-3 w-3" /> {g.members} members
                 </span>
@@ -59,7 +59,7 @@ function GroupsScreen() {
       </ul>
 
       <button
-        className="fixed bottom-24 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-2xl transition-transform hover:scale-[1.03]"
+        className="press focus-ring fixed bottom-28 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-e4 hover:scale-[1.03]"
         aria-label="Create group"
       >
         <Plus className="h-5 w-5" />
