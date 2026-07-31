@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">BlueBox</string>
+    <string name="title_activity_main">BlueBox</string>
+    <string name="package_name">com.bluebox.messenger</string>
+    <string name="custom_url_scheme">com.bluebox.messenger</string>
+</resources>
