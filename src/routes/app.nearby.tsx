@@ -2,12 +2,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Search, RotateCw, Bluetooth } from "lucide-react";
 import { ScreenHeader } from "@/components/bluebox/screen-header";
 import { DeviceCard } from "@/components/bluebox/device-card";
+<<<<<<< HEAD
 import { useBluetooth } from "@/services/bluetooth/useBluetooth";
+=======
+import { devices, connectedDevice, recentDevices } from "@/lib/mock-data";
+>>>>>>> 62d34c02ff6bdffe96011f127a55b3dbc53ef7dc
 
 export const Route = createFileRoute("/app/nearby")({
   head: () => ({
     meta: [
       { title: "Nearby Devices · BlueBox" },
+<<<<<<< HEAD
       {
         name: "description",
         content: "Discover BlueBox users near you over Bluetooth.",
@@ -17,12 +22,18 @@ export const Route = createFileRoute("/app/nearby")({
         property: "og:description",
         content: "Discover BlueBox users near you over Bluetooth.",
       },
+=======
+      { name: "description", content: "Discover BlueBox users near you over Bluetooth." },
+      { property: "og:title", content: "Nearby Devices · BlueBox" },
+      { property: "og:description", content: "Discover BlueBox users near you over Bluetooth." },
+>>>>>>> 62d34c02ff6bdffe96011f127a55b3dbc53ef7dc
     ],
   }),
   component: NearbyScreen,
 });
 
 function NearbyScreen() {
+<<<<<<< HEAD
   const { devices, isScanning, scanDevices } = useBluetooth();
 
   const connectedDevice = devices.find((device) => device.connected);
@@ -49,6 +60,17 @@ function NearbyScreen() {
             <RotateCw
               className={isScanning ? "h-4 w-4 animate-spin" : "h-4 w-4"}
             />
+=======
+  return (
+    <div className="relative px-6 pt-2">
+      <ScreenHeader
+        eyebrow="Bluetooth · Scanning"
+        title="Nearby Devices"
+        subtitle={<span>{devices.length} devices within range · updated just now</span>}
+        actions={
+          <button className="rounded-full border border-border bg-card p-2 text-muted-foreground hover:text-foreground" aria-label="Refresh">
+            <RotateCw className="h-4 w-4" />
+>>>>>>> 62d34c02ff6bdffe96011f127a55b3dbc53ef7dc
           </button>
         }
       />
@@ -63,6 +85,7 @@ function NearbyScreen() {
 
       <ScanPulse />
 
+<<<<<<< HEAD
       {connectedDevice && (
         <Section title="Currently Connected">
           <DeviceCard device={connectedDevice} />
@@ -78,6 +101,17 @@ function NearbyScreen() {
               style={{ animationDelay: `${index * 40}ms` }}
             >
               <DeviceCard device={device} />
+=======
+      <Section title="Currently Connected">
+        <DeviceCard device={connectedDevice} />
+      </Section>
+
+      <Section title="Nearby">
+        <div className="flex flex-col gap-2.5">
+          {devices.filter((d) => !d.connected).slice(0, 4).map((d, i) => (
+            <div key={d.id} className="animate-fade-up" style={{ animationDelay: `${i * 40}ms` }}>
+              <DeviceCard device={d} />
+>>>>>>> 62d34c02ff6bdffe96011f127a55b3dbc53ef7dc
             </div>
           ))}
         </div>
@@ -85,14 +119,22 @@ function NearbyScreen() {
 
       <Section title="Recently Seen">
         <div className="flex flex-col gap-2.5">
+<<<<<<< HEAD
           {recentDevices.map((device) => (
             <DeviceCard key={device.id} device={device} compact />
+=======
+          {recentDevices.map((d) => (
+            <DeviceCard key={d.id} device={d} compact />
+>>>>>>> 62d34c02ff6bdffe96011f127a55b3dbc53ef7dc
           ))}
         </div>
       </Section>
 
       <button
+<<<<<<< HEAD
         onClick={scanDevices}
+=======
+>>>>>>> 62d34c02ff6bdffe96011f127a55b3dbc53ef7dc
         className="fixed bottom-24 right-4 z-30 flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-medium text-primary-foreground shadow-2xl transition-transform hover:scale-[1.02]"
         aria-label="Scan again"
       >
@@ -102,6 +144,7 @@ function NearbyScreen() {
   );
 }
 
+<<<<<<< HEAD
 function Section({
   title,
   children,
@@ -114,6 +157,12 @@ function Section({
       <h2 className="mb-3 text-[11px] uppercase tracking-[0.24em] text-muted-foreground">
         {title}
       </h2>
+=======
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="mb-6">
+      <h2 className="mb-3 text-[11px] uppercase tracking-[0.24em] text-muted-foreground">{title}</h2>
+>>>>>>> 62d34c02ff6bdffe96011f127a55b3dbc53ef7dc
       {children}
     </section>
   );

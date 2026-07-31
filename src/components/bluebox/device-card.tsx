@@ -11,7 +11,11 @@ import {
   Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
+<<<<<<< HEAD
 import type { BluetoothDevice } from "@/services/bluetooth/BluetoothTypes";
+=======
+import { Device } from "@/lib/mock-data";
+>>>>>>> 62d34c02ff6bdffe96011f127a55b3dbc53ef7dc
 import { SignalBars, StatusDot } from "./signal";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +27,7 @@ const iconMap = {
   headphones: Headphones,
 };
 
+<<<<<<< HEAD
 export function DeviceCard({
   device,
   compact,
@@ -30,6 +35,9 @@ export function DeviceCard({
   device: BluetoothDevice;
   compact?: boolean;
 }) {
+=======
+export function DeviceCard({ device, compact }: { device: Device; compact?: boolean }) {
+>>>>>>> 62d34c02ff6bdffe96011f127a55b3dbc53ef7dc
   const Icon = iconMap[device.type];
   const [state, setState] = useState<"idle" | "connecting" | "connected">(
     device.connected ? "connected" : "idle",
