@@ -1,13 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { Bluetooth, Radar, FolderKey, Bell, Check, ArrowRight } from "lucide-react";
+import { Bluetooth, Radar, FolderKey, Bell, Check, ArrowRight, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { usePermissions } from "@/services/permissions/usePermissions";
+import type { PermissionKey } from "@/services/permissions/PermissionService";
 
 export const Route = createFileRoute("/permissions")({
   head: () => ({
     meta: [
       { title: "Permissions · BlueBox" },
-      { name: "description", content: "Grant Bluetooth and device permissions to start messaging offline with BlueBox." },
+      {
+        name: "description",
+        content: "Grant Bluetooth and device permissions to start messaging offline with BlueBox.",
+      },
       { property: "og:title", content: "Permissions · BlueBox" },
       { property: "og:description", content: "Grant permissions to start messaging offline." },
     ],
@@ -15,56 +19,104 @@ export const Route = createFileRoute("/permissions")({
   component: PermissionsScreen,
 });
 
-const perms = [
-  { id: "bt", label: "Enable Bluetooth", desc: "Discover and pair with nearby devices.", icon: Bluetooth },
-  { id: "nearby", label: "Nearby Device Permission", desc: "Detect other BlueBox users around you.", icon: Radar },
-  { id: "file", label: "File Access", desc: "Send and receive photos, documents and voice notes.", icon: FolderKey },
-  { id: "notif", label: "Notifications", desc: "Get alerts for messages and transfers.", icon: Bell },
+const permissionsList: {
+  id: PermissionKey;
+  label: string;
+  desc: string;
+  icon: typeof Bluetooth;
+}[] = [
+  {
+    id: "bluetooth",
+    label: "Enable Bluetooth",
+    desc: "Turn on Bluetooth so BlueBox can connect to nearby devices.",
+    icon: Bluetooth,
+  },
+  {
+    id: "nearby",
+    label: "Verify Nearby Access",
+    desc: "Allow BlueBox to scan for nearby Bluetooth devices.",
+    icon: Radar,
+  },
+  {
+    id: "files",
+    label: "File Access",
+    desc: "Allow BlueBox to send and receive files when sharing.",
+    icon: FolderKey,
+  },
+  {
+    id: "notifications",
+    label: "Notifications",
+    desc: "Get alerts for messages, transfers, and connection updates.",
+    icon: Bell,
+  },
 ];
 
 function PermissionsScreen() {
-  const [granted, setGranted] = useState<Record<string, boolean>>({});
-  const allDone = perms.every((p) => granted[p.id]);
+  const { permissions, allGranted, isRequesting, requestPermission } =
+    usePermissions();
 
   return (
     <main className="min-h-dvh bg-background px-6 py-10 text-foreground">
       <div className="mx-auto flex max-w-md flex-col gap-8">
         <header className="animate-fade-up">
-          <p className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground">Setup</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">Permissions</h1>
+          <p className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground">
+            Setup
+          </p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight">
+            Permissions
+          </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            BlueBox works entirely offline over Bluetooth. Grant a few permissions so your device can talk to nearby peers.
+            BlueBox works entirely offline over Bluetooth. Grant a few permissions
+            so your device can talk to nearby peers.
           </p>
         </header>
 
         <ul className="flex flex-col gap-3">
-          {perms.map((p, i) => {
-            const on = !!granted[p.id];
+          {permissionsList.map((permission, index) => {
+            const granted = permissions[permission.id];
+            const loading = isRequesting === permission.id;
+            const Icon = permission.icon;
+
             return (
               <li
-                key={p.id}
+                key={permission.id}
                 className="animate-fade-up rounded-2xl border border-border bg-card p-4"
-                style={{ animationDelay: `${i * 60}ms` }}
+                style={{ animationDelay: `${index * 60}ms` }}
               >
                 <div className="flex items-center gap-3">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted">
-                    <p.icon className="h-5 w-5" strokeWidth={1.5} />
+                    <Icon className="h-5 w-5" strokeWidth={1.5} />
                   </div>
+
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{p.label}</p>
-                    <p className="truncate text-xs text-muted-foreground">{p.desc}</p>
+                    <p className="truncate text-sm font-medium">
+                      {permission.label}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {permission.desc}
+                    </p>
                   </div>
+
                   <button
-                    onClick={() => setGranted((s) => ({ ...s, [p.id]: !s[p.id] }))}
+                    onClick={() => requestPermission(permission.id)}
+                    disabled={loading || granted}
                     className={cn(
-                      "shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
-                      on
+                      "shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-70",
+                      granted
                         ? "border-transparent bg-primary text-primary-foreground"
                         : "border-border bg-transparent hover:bg-muted",
                     )}
                   >
-                    {on ? (
-                      <span className="flex items-center gap-1"><Check className="h-3 w-3" /> Granted</span>
+                    {loading ? (
+                      <span className="flex items-center gap-1">
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                        Asking
+                      </span>
+                    ) : granted ? (
+                      <span className="flex items-center gap-1">
+                        <Check className="h-3 w-3" />
+                        Granted
+                      </span>
                     ) : (
                       "Grant"
                     )}
@@ -79,7 +131,7 @@ function PermissionsScreen() {
           to="/app/nearby"
           className={cn(
             "group inline-flex items-center justify-between rounded-2xl px-5 py-4 text-sm font-medium transition-all",
-            allDone
+            allGranted
               ? "bg-primary text-primary-foreground shadow-[0_10px_40px_-10px_rgba(255,255,255,0.4)]"
               : "bg-muted text-muted-foreground",
           )}

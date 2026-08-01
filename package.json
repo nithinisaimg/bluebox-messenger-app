@@ -6,22 +6,20 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-<<<<<<< HEAD
-    "build:android": "vite build --outDir dist-android",
-=======
->>>>>>> 62d34c02ff6bdffe96011f127a55b3dbc53ef7dc
+    "build:android": "vite build --config vite.android.config.ts",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write ."
   },
   "dependencies": {
-<<<<<<< HEAD
+    "@capacitor-community/bluetooth-le": "^8.2.0",
     "@capacitor/android": "^8.5.0",
     "@capacitor/cli": "^8.5.0",
     "@capacitor/core": "^8.5.0",
-=======
->>>>>>> 62d34c02ff6bdffe96011f127a55b3dbc53ef7dc
+    "@capacitor/device": "^8.0.3",
+    "@capacitor/filesystem": "^8.1.2",
+    "@capacitor/local-notifications": "^8.2.1",
     "@hookform/resolvers": "^5.2.2",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",
@@ -82,11 +80,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.2.0",
-<<<<<<< HEAD
     "eslint": "9.39.5",
-=======
-    "eslint": "^9.32.0",
->>>>>>> 62d34c02ff6bdffe96011f127a55b3dbc53ef7dc
     "eslint-config-prettier": "^10.1.1",
     "eslint-plugin-prettier": "^5.2.6",
     "eslint-plugin-react-hooks": "^5.2.0",
@@ -98,8 +92,4 @@
     "typescript-eslint": "^8.56.1",
     "vite": "^8.1.5"
   }
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> 62d34c02ff6bdffe96011f127a55b3dbc53ef7dc

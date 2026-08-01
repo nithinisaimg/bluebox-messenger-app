@@ -11,11 +11,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
-<<<<<<< HEAD
 import type { BluetoothDevice } from "@/services/bluetooth/BluetoothTypes";
-=======
-import { Device } from "@/lib/mock-data";
->>>>>>> 62d34c02ff6bdffe96011f127a55b3dbc53ef7dc
 import { SignalBars, StatusDot } from "./signal";
 import { cn } from "@/lib/utils";
 
@@ -27,7 +23,6 @@ const iconMap = {
   headphones: Headphones,
 };
 
-<<<<<<< HEAD
 export function DeviceCard({
   device,
   compact,
@@ -35,9 +30,6 @@ export function DeviceCard({
   device: BluetoothDevice;
   compact?: boolean;
 }) {
-=======
-export function DeviceCard({ device, compact }: { device: Device; compact?: boolean }) {
->>>>>>> 62d34c02ff6bdffe96011f127a55b3dbc53ef7dc
   const Icon = iconMap[device.type];
   const [state, setState] = useState<"idle" | "connecting" | "connected">(
     device.connected ? "connected" : "idle",
@@ -45,14 +37,21 @@ export function DeviceCard({ device, compact }: { device: Device; compact?: bool
 
   const connect = () => {
     if (state === "connecting") return;
+
     if (state === "connected") {
-      toast("Opening chat", { description: `${device.userName} · ${device.deviceName}` });
+      toast("Opening chat", {
+        description: `${device.userName} · ${device.deviceName}`,
+      });
       return;
     }
+
     setState("connecting");
+
     window.setTimeout(() => {
       setState("connected");
-      toast.success("Device connected", { description: `Encrypted link with ${device.userName}` });
+      toast.success("Device connected", {
+        description: `Encrypted link with ${device.userName}`,
+      });
     }, 1400);
   };
 
@@ -73,6 +72,7 @@ export function DeviceCard({ device, compact }: { device: Device; compact?: bool
             className="absolute -bottom-0.5 -right-0.5 ring-2 ring-card"
           />
         </div>
+
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <p className="truncate text-sm font-medium">{device.userName}</p>
@@ -82,19 +82,27 @@ export function DeviceCard({ device, compact }: { device: Device; compact?: bool
               </span>
             )}
           </div>
+
           <p className="truncate text-xs text-muted-foreground">
             {device.deviceName} · {device.lastSeen}
           </p>
         </div>
+
         <div className="flex shrink-0 flex-col items-end gap-1.5">
-          <SignalBars bars={device.signalBars} animated={state === "connecting"} />
+          <SignalBars
+            bars={device.signalBars}
+            animated={state === "connecting"}
+          />
           <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
             <Lock className="h-2.5 w-2.5" aria-hidden />
             <Battery className="h-3 w-3" aria-hidden />
-            <span aria-label={`Battery ${device.battery} percent`}>{device.battery}%</span>
+            <span aria-label={`Battery ${device.battery} percent`}>
+              {device.battery}%
+            </span>
           </div>
         </div>
       </div>
+
       {!compact && (
         <div className="mt-4 flex items-center gap-2">
           <button
@@ -108,9 +116,16 @@ export function DeviceCard({ device, compact }: { device: Device; compact?: bool
               state === "connecting" && "opacity-80",
             )}
           >
-            {state === "connecting" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            {state === "connecting" ? "Connecting…" : state === "connected" ? "Open Chat" : "Connect"}
+            {state === "connecting" && (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            )}
+            {state === "connecting"
+              ? "Connecting…"
+              : state === "connected"
+                ? "Open Chat"
+                : "Connect"}
           </button>
+
           <button className="press focus-ring rounded-btn border border-border px-3 py-2.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground">
             Info
           </button>
