@@ -26,16 +26,18 @@ const iconMap = {
 export function DeviceCard({
   device,
   compact,
+  onConnect,
 }: {
   device: BluetoothDevice;
   compact?: boolean;
+  onConnect?: (deviceId: string) => Promise<void>;
 }) {
   const Icon = iconMap[device.type];
   const [state, setState] = useState<"idle" | "connecting" | "connected">(
     device.connected ? "connected" : "idle",
   );
 
-  const connect = () => {
+  const connect = async () => {
     if (state === "connecting") return;
 
     if (state === "connected") {
@@ -47,12 +49,20 @@ export function DeviceCard({
 
     setState("connecting");
 
-    window.setTimeout(() => {
+    try {
+      await onConnect?.(device.id);
+
       setState("connected");
       toast.success("Device connected", {
-        description: `Encrypted link with ${device.userName}`,
+        description: `Connected to ${device.userName}`,
       });
-    }, 1400);
+    } catch (error) {
+      setState("idle");
+      toast.error("Connection failed", {
+        description:
+          error instanceof Error ? error.message : "Unable to connect to device.",
+      });
+    }
   };
 
   return (
