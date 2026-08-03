@@ -1,78 +1,109 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Bluetooth, Bell, Palette, HardDrive, Shield, Info, ChevronRight, RadioTower, Zap, Eye } from "lucide-react";
-import { ScreenHeader } from "@/components/bluebox/screen-header";
+import {
+  Bluetooth,
+  Bell,
+  Palette,
+  HardDrive,
+  Shield,
+  Info,
+  ChevronRight,
+  RadioTower,
+  Zap,
+  Eye,
+  User,
+} from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { ScreenHeader } from "@/components/bluebox/screen-header";
+import { useIdentity } from "@/services/identity/useIdentity";
 
 export const Route = createFileRoute("/app/settings")({
   head: () => ({
     meta: [
       { title: "Settings · BlueBox" },
-      { name: "description", content: "Configure Bluetooth, notifications, appearance, and privacy for BlueBox." },
+      {
+        name: "description",
+        content:
+          "Configure Bluetooth, notifications, appearance, and privacy for BlueBox.",
+      },
       { property: "og:title", content: "Settings · BlueBox" },
-      { property: "og:description", content: "Configure Bluetooth, notifications, appearance, and privacy." },
+      {
+        property: "og:description",
+        content: "Configure Bluetooth, notifications, appearance, and privacy.",
+      },
     ],
   }),
   component: SettingsScreen,
 });
 
 function SettingsScreen() {
+  const { identity, isLoading } = useIdentity();
+
   return (
     <div className="px-6 pt-2">
-      <ScreenHeader eyebrow="Preferences" title="Settings" />
+      <ScreenHeader
+        eyebrow="Preferences"
+        title="Settings"
+        subtitle={<span>Bluetooth, privacy, storage and identity</span>}
+      />
 
-      <section className="mb-4 rounded-2xl border border-border bg-card p-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-lg font-semibold">
-            YO
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium">Your Profile</p>
-            <p className="truncate text-xs text-muted-foreground">Nickname · BlueBox-You · edit profile</p>
-          </div>
-          <ChevronRight className="h-4 w-4 text-muted-foreground" />
+      <button className="mb-6 flex w-full items-center gap-4 rounded-2xl border border-border bg-card p-4 text-left">
+        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-sm font-medium">
+          {identity?.displayName?.slice(0, 2).toUpperCase() ?? (
+            <User className="h-5 w-5" />
+          )}
         </div>
-        <div className="mt-4 grid grid-cols-3 gap-3 border-t border-border pt-4 text-center">
-          <Stat label="Sent" value="1,284" />
-          <Stat label="Received" value="963" />
-          <Stat label="Shared" value="128" />
+
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium">
+            {isLoading ? "Loading profile..." : identity?.displayName}
+          </p>
+          <p className="truncate text-xs text-muted-foreground">
+            {identity?.bluetoothName ?? "BlueBox device"} ·{" "}
+            {identity?.status ?? "Available offline"}
+          </p>
         </div>
-      </section>
+
+        <ChevronRight className="h-4 w-4 text-muted-foreground" />
+      </button>
 
       <Group title="Bluetooth">
         <Row icon={Bluetooth} label="Enable Bluetooth" trailing={<Switch defaultChecked />} />
-        <Row icon={Eye} label="Discoverable Mode" trailing={<Switch defaultChecked />} />
-        <Row icon={RadioTower} label="Auto Reconnect" trailing={<Switch defaultChecked />} />
-        <Row icon={Zap} label="Battery Saver" trailing={<Switch />} />
+        <Row icon={Eye} label="Discoverable Mode" trailing={<Switch />} />
+        <Row icon={RadioTower} label="Device Visibility" value="Nearby only" />
+        <Row icon={Zap} label="Auto Reconnect" trailing={<Switch defaultChecked />} />
       </Group>
 
-      <Group title="App">
-        <Row icon={Bell} label="Notifications" trailing={<Switch defaultChecked />} />
-        <Row icon={Palette} label="Theme" value="Dark" />
-        <Row icon={HardDrive} label="Storage" value="1.2 GB used" />
+      <Group title="Notifications">
+        <Row icon={Bell} label="Message Alerts" trailing={<Switch defaultChecked />} />
+        <Row icon={Bell} label="Transfer Updates" trailing={<Switch defaultChecked />} />
       </Group>
 
-      <Group title="About">
-        <Row icon={Shield} label="Privacy & Encryption" />
+      <Group title="Appearance">
+        <Row icon={Palette} label="Theme" value="System" />
+      </Group>
+
+      <Group title="Storage & Privacy">
+        <Row icon={HardDrive} label="Storage Usage" value="128 MB" />
+        <Row icon={Shield} label="Encryption" value="Ready for setup" />
         <Row icon={Info} label="About BlueBox" value="v0.9.2" />
       </Group>
     </div>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Group({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div>
-      <p className="text-lg font-semibold">{value}</p>
-      <p className="text-[10px] uppercase tracking-widest text-muted-foreground">{label}</p>
-    </div>
-  );
-}
-
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="mb-5">
-      <h2 className="mb-2 px-1 text-[11px] uppercase tracking-[0.24em] text-muted-foreground">{title}</h2>
-      <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+    <section className="mb-6">
+      <h2 className="mb-3 text-[11px] uppercase tracking-[0.24em] text-muted-foreground">
+        {title}
+      </h2>
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
         {children}
       </div>
     </section>
@@ -85,18 +116,19 @@ function Row({
   value,
   trailing,
 }: {
-  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  icon: typeof Bluetooth;
   label: string;
   value?: string;
   trailing?: React.ReactNode;
 }) {
   return (
-    <button className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/40">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted">
-        <Icon className="h-4 w-4" strokeWidth={1.6} />
+    <button className="flex w-full items-center gap-3 border-b border-border/70 px-4 py-4 text-left last:border-b-0">
+      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-muted">
+        <Icon className="h-4 w-4" strokeWidth={1.5} />
       </div>
-      <span className="flex-1 truncate text-sm">{label}</span>
-      {trailing ?? (value ? <span className="text-xs text-muted-foreground">{value}</span> : <ChevronRight className="h-4 w-4 text-muted-foreground" />)}
+      <span className="min-w-0 flex-1 truncate text-sm">{label}</span>
+      {value && <span className="text-xs text-muted-foreground">{value}</span>}
+      {trailing ?? <ChevronRight className="h-4 w-4 text-muted-foreground" />}
     </button>
   );
 }
