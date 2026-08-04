@@ -18,6 +18,7 @@ import { Route as AppChatsRouteImport } from './routes/app.chats'
 import { Route as AppFilesRouteImport } from './routes/app.files'
 import { Route as AppGroupsRouteImport } from './routes/app.groups'
 import { Route as AppNearbyRouteImport } from './routes/app.nearby'
+import { Route as AppProfileRouteImport } from './routes/app.profile'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as ChatIdRouteImport } from './routes/chat.$id'
 
@@ -66,6 +67,11 @@ const AppNearbyRoute = AppNearbyRouteImport.update({
   path: '/nearby',
   getParentRoute: () => AppRoute,
 } as any)
+const AppProfileRoute = AppProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -86,6 +92,7 @@ export interface FileRoutesByFullPath {
   '/app/files': typeof AppFilesRoute
   '/app/groups': typeof AppGroupsRoute
   '/app/nearby': typeof AppNearbyRoute
+  '/app/profile': typeof AppProfileRoute
   '/app/settings': typeof AppSettingsRoute
   '/chat/$id': typeof ChatIdRoute
   '/app/': typeof AppIndexRoute
@@ -98,6 +105,7 @@ export interface FileRoutesByTo {
   '/app/files': typeof AppFilesRoute
   '/app/groups': typeof AppGroupsRoute
   '/app/nearby': typeof AppNearbyRoute
+  '/app/profile': typeof AppProfileRoute
   '/app/settings': typeof AppSettingsRoute
   '/chat/$id': typeof ChatIdRoute
   '/app': typeof AppIndexRoute
@@ -112,6 +120,7 @@ export interface FileRoutesById {
   '/app/files': typeof AppFilesRoute
   '/app/groups': typeof AppGroupsRoute
   '/app/nearby': typeof AppNearbyRoute
+  '/app/profile': typeof AppProfileRoute
   '/app/settings': typeof AppSettingsRoute
   '/chat/$id': typeof ChatIdRoute
   '/app/': typeof AppIndexRoute
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
     | '/app/files'
     | '/app/groups'
     | '/app/nearby'
+    | '/app/profile'
     | '/app/settings'
     | '/chat/$id'
     | '/app/'
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/app/files'
     | '/app/groups'
     | '/app/nearby'
+    | '/app/profile'
     | '/app/settings'
     | '/chat/$id'
     | '/app'
@@ -152,6 +163,7 @@ export interface FileRouteTypes {
     | '/app/files'
     | '/app/groups'
     | '/app/nearby'
+    | '/app/profile'
     | '/app/settings'
     | '/chat/$id'
     | '/app/'
@@ -230,6 +242,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppNearbyRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/profile': {
+      id: '/app/profile'
+      path: '/profile'
+      fullPath: '/app/profile'
+      preLoaderRoute: typeof AppProfileRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/settings': {
       id: '/app/settings'
       path: '/settings'
@@ -252,6 +271,7 @@ interface AppRouteChildren {
   AppFilesRoute: typeof AppFilesRoute
   AppGroupsRoute: typeof AppGroupsRoute
   AppNearbyRoute: typeof AppNearbyRoute
+  AppProfileRoute: typeof AppProfileRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
 }
@@ -261,6 +281,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppFilesRoute: AppFilesRoute,
   AppGroupsRoute: AppGroupsRoute,
   AppNearbyRoute: AppNearbyRoute,
+  AppProfileRoute: AppProfileRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
 }

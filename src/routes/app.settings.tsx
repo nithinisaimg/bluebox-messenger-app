@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   Bluetooth,
   Bell,
@@ -36,30 +36,39 @@ export const Route = createFileRoute("/app/settings")({
 });
 
 function SettingsScreen() {
+  const navigate = useNavigate();
   const { identity, isLoading } = useIdentity();
 
   return (
-    <div className="px-6 pt-2">
+    <div className="px-6 pb-28 pt-2">
       <ScreenHeader
         eyebrow="Preferences"
         title="Settings"
         subtitle={<span>Bluetooth, privacy, storage and identity</span>}
       />
 
-      <button className="mb-6 flex w-full items-center gap-4 rounded-2xl border border-border bg-card p-4 text-left">
+      <button
+        type="button"
+        onClick={() => navigate({ to: "/app/profile" })}
+        className="mb-6 flex w-full items-center gap-4 rounded-2xl border border-border bg-card p-4 text-left transition-colors hover:bg-muted/40"
+      >
         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-sm font-medium">
-          {identity?.displayName?.slice(0, 2).toUpperCase() ?? (
+          {identity?.displayName ? (
+            identity.displayName.slice(0, 2).toUpperCase()
+          ) : (
             <User className="h-5 w-5" />
           )}
         </div>
 
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">
-            {isLoading ? "Loading profile..." : identity?.displayName}
+            {isLoading
+              ? "Loading profile..."
+              : identity?.displayName || "BlueBox User"}
           </p>
           <p className="truncate text-xs text-muted-foreground">
-            {identity?.bluetoothName ?? "BlueBox device"} ·{" "}
-            {identity?.status ?? "Available offline"}
+            {identity?.bluetoothName || "BlueBox device"} ·{" "}
+            {identity?.status || "Available offline"}
           </p>
         </div>
 
@@ -67,15 +76,31 @@ function SettingsScreen() {
       </button>
 
       <Group title="Bluetooth">
-        <Row icon={Bluetooth} label="Enable Bluetooth" trailing={<Switch defaultChecked />} />
+        <Row
+          icon={Bluetooth}
+          label="Enable Bluetooth"
+          trailing={<Switch defaultChecked />}
+        />
         <Row icon={Eye} label="Discoverable Mode" trailing={<Switch />} />
         <Row icon={RadioTower} label="Device Visibility" value="Nearby only" />
-        <Row icon={Zap} label="Auto Reconnect" trailing={<Switch defaultChecked />} />
+        <Row
+          icon={Zap}
+          label="Auto Reconnect"
+          trailing={<Switch defaultChecked />}
+        />
       </Group>
 
       <Group title="Notifications">
-        <Row icon={Bell} label="Message Alerts" trailing={<Switch defaultChecked />} />
-        <Row icon={Bell} label="Transfer Updates" trailing={<Switch defaultChecked />} />
+        <Row
+          icon={Bell}
+          label="Message Alerts"
+          trailing={<Switch defaultChecked />}
+        />
+        <Row
+          icon={Bell}
+          label="Transfer Updates"
+          trailing={<Switch defaultChecked />}
+        />
       </Group>
 
       <Group title="Appearance">
@@ -122,12 +147,18 @@ function Row({
   trailing?: React.ReactNode;
 }) {
   return (
-    <button className="flex w-full items-center gap-3 border-b border-border/70 px-4 py-4 text-left last:border-b-0">
+    <button
+      type="button"
+      className="flex w-full items-center gap-3 border-b border-border/70 px-4 py-4 text-left last:border-b-0"
+    >
       <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-muted">
         <Icon className="h-4 w-4" strokeWidth={1.5} />
       </div>
+
       <span className="min-w-0 flex-1 truncate text-sm">{label}</span>
+
       {value && <span className="text-xs text-muted-foreground">{value}</span>}
+
       {trailing ?? <ChevronRight className="h-4 w-4 text-muted-foreground" />}
     </button>
   );
