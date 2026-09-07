@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import {
   Battery,
   Laptop,
@@ -12,6 +13,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import type { BluetoothDevice } from "@/services/bluetooth/BluetoothTypes";
+import { chatStore } from "@/services/chat/chatStore";
 import { SignalBars, StatusDot } from "./signal";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +34,7 @@ export function DeviceCard({
   compact?: boolean;
   onConnect?: (deviceId: string) => Promise<void>;
 }) {
+  const navigate = useNavigate();
   const Icon = iconMap[device.type];
   const [state, setState] = useState<"idle" | "connecting" | "connected">(
     device.connected ? "connected" : "idle",
@@ -41,9 +44,12 @@ export function DeviceCard({
     if (state === "connecting") return;
 
     if (state === "connected") {
-      toast("Opening chat", {
-        description: `${device.userName} · ${device.deviceName}`,
+      const chat = chatStore.createChat({
+        id: device.id,
+        name: device.userName,
+        peerId: device.id,
       });
+      navigate({ to: "/chat/$id", params: { id: chat.id } });
       return;
     }
 
@@ -56,11 +62,16 @@ export function DeviceCard({
       toast.success("Device connected", {
         description: `Connected to ${device.userName}`,
       });
+      const chat = chatStore.createChat({
+        id: device.id,
+        name: device.userName,
+        peerId: device.id,
+      });
+      navigate({ to: "/chat/$id", params: { id: chat.id } });
     } catch (error) {
       setState("idle");
       toast.error("Connection failed", {
-        description:
-          error instanceof Error ? error.message : "Unable to connect to device.",
+        description: error instanceof Error ? error.message : "Unable to connect to device.",
       });
     }
   };
@@ -99,16 +110,11 @@ export function DeviceCard({
         </div>
 
         <div className="flex shrink-0 flex-col items-end gap-1.5">
-          <SignalBars
-            bars={device.signalBars}
-            animated={state === "connecting"}
-          />
+          <SignalBars bars={device.signalBars} animated={state === "connecting"} />
           <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
             <Lock className="h-2.5 w-2.5" aria-hidden />
             <Battery className="h-3 w-3" aria-hidden />
-            <span aria-label={`Battery ${device.battery} percent`}>
-              {device.battery}%
-            </span>
+            <span aria-label={`Battery ${device.battery} percent`}>{device.battery}%</span>
           </div>
         </div>
       </div>
@@ -126,9 +132,7 @@ export function DeviceCard({
               state === "connecting" && "opacity-80",
             )}
           >
-            {state === "connecting" && (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            )}
+            {state === "connecting" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             {state === "connecting"
               ? "Connecting…"
               : state === "connected"

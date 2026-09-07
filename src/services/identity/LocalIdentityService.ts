@@ -1,5 +1,6 @@
 import type { IdentityService } from "./IdentityService";
 import type { BlueBoxIdentity } from "./IdentityTypes";
+import { DEFAULT_AVATAR_ID } from "./avatarPresets";
 
 const STORAGE_KEY = "bluebox.identity";
 
@@ -14,6 +15,7 @@ function createDefaultIdentity(): BlueBoxIdentity {
     displayName: "BlueBox User",
     bluetoothName: `BlueBox-${id.slice(0, 4)}`,
     status: "Available offline",
+    avatarId: DEFAULT_AVATAR_ID,
     createdAt: now,
     updatedAt: now,
   };
@@ -24,7 +26,11 @@ export class LocalIdentityService implements IdentityService {
     const rawIdentity = localStorage.getItem(STORAGE_KEY);
 
     if (rawIdentity) {
-      return JSON.parse(rawIdentity) as BlueBoxIdentity;
+      const parsed = JSON.parse(rawIdentity) as BlueBoxIdentity;
+      if (!parsed.avatarId) {
+        parsed.avatarId = DEFAULT_AVATAR_ID;
+      }
+      return parsed;
     }
 
     const identity = createDefaultIdentity();

@@ -17,11 +17,14 @@ const tabs = [
 function AppLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
-    <div className="relative mx-auto flex min-h-dvh w-full max-w-xl flex-col bg-background text-foreground">
-      <main className="flex-1 pb-28">
+    <div className="relative mx-auto flex min-h-dvh w-full max-w-xl flex-col overflow-x-hidden bg-background text-foreground safe-top">
+      <main className="w-full max-w-full flex-1 overflow-x-hidden pb-28">
         <Outlet />
       </main>
-      <nav aria-label="Primary" className="safe-bottom fixed inset-x-0 bottom-0 z-40 mx-auto max-w-xl px-4">
+      <nav
+        aria-label="Primary"
+        className="safe-bottom fixed inset-x-0 bottom-0 z-40 mx-auto max-w-xl px-4"
+      >
         <div className="glass flex items-center justify-between rounded-sheet p-2 shadow-e4">
           {tabs.map((t) => {
             const active = pathname.startsWith(t.to);

@@ -16,14 +16,15 @@ import { Switch } from "@/components/ui/switch";
 import { ScreenHeader } from "@/components/bluebox/screen-header";
 import { useIdentity } from "@/services/identity/useIdentity";
 
+import { UserAvatar } from "@/components/bluebox/user-avatar";
+
 export const Route = createFileRoute("/app/settings")({
   head: () => ({
     meta: [
       { title: "Settings · BlueBox" },
       {
         name: "description",
-        content:
-          "Configure Bluetooth, notifications, appearance, and privacy for BlueBox.",
+        content: "Configure Bluetooth, notifications, appearance, and privacy for BlueBox.",
       },
       { property: "og:title", content: "Settings · BlueBox" },
       {
@@ -40,7 +41,7 @@ function SettingsScreen() {
   const { identity, isLoading } = useIdentity();
 
   return (
-    <div className="px-6 pb-28 pt-2">
+    <div className="w-full max-w-full overflow-x-hidden px-4 sm:px-6 pb-28 pt-2">
       <ScreenHeader
         eyebrow="Preferences"
         title="Settings"
@@ -52,19 +53,16 @@ function SettingsScreen() {
         onClick={() => navigate({ to: "/app/profile" })}
         className="mb-6 flex w-full items-center gap-4 rounded-2xl border border-border bg-card p-4 text-left transition-colors hover:bg-muted/40"
       >
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-sm font-medium">
-          {identity?.displayName ? (
-            identity.displayName.slice(0, 2).toUpperCase()
-          ) : (
-            <User className="h-5 w-5" />
-          )}
-        </div>
+        <UserAvatar
+          avatarId={identity?.avatarId}
+          customAvatar={identity?.customAvatar}
+          name={identity?.displayName}
+          size="md"
+        />
 
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">
-            {isLoading
-              ? "Loading profile..."
-              : identity?.displayName || "BlueBox User"}
+            {isLoading ? "Loading profile..." : identity?.displayName || "BlueBox User"}
           </p>
           <p className="truncate text-xs text-muted-foreground">
             {identity?.bluetoothName || "BlueBox device"} ·{" "}
@@ -76,31 +74,15 @@ function SettingsScreen() {
       </button>
 
       <Group title="Bluetooth">
-        <Row
-          icon={Bluetooth}
-          label="Enable Bluetooth"
-          trailing={<Switch defaultChecked />}
-        />
+        <Row icon={Bluetooth} label="Enable Bluetooth" trailing={<Switch defaultChecked />} />
         <Row icon={Eye} label="Discoverable Mode" trailing={<Switch />} />
         <Row icon={RadioTower} label="Device Visibility" value="Nearby only" />
-        <Row
-          icon={Zap}
-          label="Auto Reconnect"
-          trailing={<Switch defaultChecked />}
-        />
+        <Row icon={Zap} label="Auto Reconnect" trailing={<Switch defaultChecked />} />
       </Group>
 
       <Group title="Notifications">
-        <Row
-          icon={Bell}
-          label="Message Alerts"
-          trailing={<Switch defaultChecked />}
-        />
-        <Row
-          icon={Bell}
-          label="Transfer Updates"
-          trailing={<Switch defaultChecked />}
-        />
+        <Row icon={Bell} label="Message Alerts" trailing={<Switch defaultChecked />} />
+        <Row icon={Bell} label="Transfer Updates" trailing={<Switch defaultChecked />} />
       </Group>
 
       <Group title="Appearance">
@@ -116,21 +98,13 @@ function SettingsScreen() {
   );
 }
 
-function Group({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mb-6">
       <h2 className="mb-3 text-[11px] uppercase tracking-[0.24em] text-muted-foreground">
         {title}
       </h2>
-      <div className="overflow-hidden rounded-2xl border border-border bg-card">
-        {children}
-      </div>
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">{children}</div>
     </section>
   );
 }

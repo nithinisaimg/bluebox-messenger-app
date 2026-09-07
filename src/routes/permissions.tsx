@@ -52,22 +52,17 @@ const permissionsList: {
 ];
 
 function PermissionsScreen() {
-  const { permissions, allGranted, isRequesting, requestPermission } =
-    usePermissions();
+  const { permissions, allGranted, isRequesting, requestPermission } = usePermissions();
 
   return (
-    <main className="min-h-dvh bg-background px-6 py-10 text-foreground">
+    <main className="min-h-dvh w-full max-w-full overflow-x-hidden bg-background px-6 py-10 text-foreground">
       <div className="mx-auto flex max-w-md flex-col gap-8">
         <header className="animate-fade-up">
-          <p className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground">
-            Setup
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">
-            Permissions
-          </h1>
+          <p className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground">Setup</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight">Permissions</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            BlueBox works entirely offline over Bluetooth. Grant a few permissions
-            so your device can talk to nearby peers.
+            BlueBox works entirely offline over Bluetooth. Grant a few permissions so your device
+            can talk to nearby peers.
           </p>
         </header>
 
@@ -89,12 +84,8 @@ function PermissionsScreen() {
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">
-                      {permission.label}
-                    </p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {permission.desc}
-                    </p>
+                    <p className="truncate text-sm font-medium">{permission.label}</p>
+                    <p className="truncate text-xs text-muted-foreground">{permission.desc}</p>
                   </div>
 
                   <button

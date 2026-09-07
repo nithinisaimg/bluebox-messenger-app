@@ -154,8 +154,18 @@
 }
 
 @layer base {
-  * {
+  *, ::before, ::after {
+    box-sizing: border-box;
     border-color: var(--color-border);
+  }
+
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    margin: 0;
+    padding: 0;
   }
 
   body {
@@ -163,8 +173,25 @@
     color: var(--color-foreground);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
-  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
+
+  #root {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    min-height: 100dvh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
 }
 
 @utility glass {
@@ -175,13 +202,21 @@
 
 @utility scrollbar-hidden {
   scrollbar-width: none;
-  &::-webkit-scrollbar { display: none; }
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* Tactile press feedback used on every interactive surface */
 @utility press {
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, border-color 180ms ease, opacity 180ms ease;
-  &:active { transform: scale(0.97); }
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    opacity 180ms ease;
+  &:active {
+    transform: scale(0.97);
+  }
 }
 
 @utility tap {
@@ -192,59 +227,141 @@
 @utility focus-ring {
   &:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px var(--color-background), 0 0 0 4px oklch(1 0 0 / 0.45);
+    box-shadow:
+      0 0 0 2px var(--color-background),
+      0 0 0 4px oklch(1 0 0 / 0.45);
   }
 }
 
+@utility safe-top {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
 @utility safe-bottom {
-  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+}
+
+@utility safe-x {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
 }
 
 @keyframes bt-pulse {
-  0% { transform: scale(1); opacity: 0.6; }
-  100% { transform: scale(2.4); opacity: 0; }
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
 }
 @keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 @keyframes wave {
-  0%, 100% { transform: scaleY(0.3); }
-  50% { transform: scaleY(1); }
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
 }
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @keyframes bubble-in {
-  from { opacity: 0; transform: translateY(6px) scale(0.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 @keyframes spring-up {
-  0% { opacity: 0; transform: translateY(24px) scale(0.98); }
-  60% { opacity: 1; transform: translateY(-2px) scale(1.004); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.004);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 @keyframes typing-bounce {
-  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
-  30% { transform: translateY(-3px); opacity: 1; }
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
 }
 @keyframes pop-in {
-  0% { transform: scale(0.6); opacity: 0; }
-  70% { transform: scale(1.12); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 @keyframes progress-stripe {
-  0% { background-position: 0 0; }
-  100% { background-position: 24px 0; }
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 24px 0;
+  }
 }
-.animate-bt-pulse { animation: bt-pulse 2s ease-out infinite; }
-.animate-fade-up { animation: fade-up 0.4s ease-out both; }
-.animate-wave { animation: wave 1s ease-in-out infinite; }
-.animate-bubble-in { animation: bubble-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.animate-spring-up { animation: spring-up 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.animate-typing { animation: typing-bounce 1.2s ease-in-out infinite; }
-.animate-pop-in { animation: pop-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-bt-pulse {
+  animation: bt-pulse 2s ease-out infinite;
+}
+.animate-fade-up {
+  animation: fade-up 0.4s ease-out both;
+}
+.animate-wave {
+  animation: wave 1s ease-in-out infinite;
+}
+.animate-bubble-in {
+  animation: bubble-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-spring-up {
+  animation: spring-up 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-typing {
+  animation: typing-bounce 1.2s ease-in-out infinite;
+}
+.animate-pop-in {
+  animation: pop-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 .shimmer {
   background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.06), transparent);
   background-size: 200% 100%;

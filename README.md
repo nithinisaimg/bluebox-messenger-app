@@ -1,6 +1,6 @@
 # BlueBox Messenger
 
-BlueBox 
+BlueBox
 
 Project Overview
 

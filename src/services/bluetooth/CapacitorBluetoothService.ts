@@ -11,8 +11,16 @@ function signalFromRssi(rssi?: number) {
   return { signal: "weak" as const, signalBars: 1 };
 }
 
+function getDeviceName(result: ScanResult) {
+  return result.device.name || result.localName || "Unknown BLE Device";
+}
+
+function isBlueBoxDevice(deviceName: string) {
+  return deviceName.trim().toLowerCase().startsWith("bluebox");
+}
+
 function mapScanResult(result: ScanResult): BluetoothDevice {
-  const deviceName = result.device.name || result.localName || "Unknown BLE Device";
+  const deviceName = getDeviceName(result);
   const signal = signalFromRssi(result.rssi);
 
   return {
@@ -57,6 +65,12 @@ export class CapacitorBluetoothService implements BluetoothService {
         allowDuplicates: false,
       },
       (result) => {
+        const deviceName = getDeviceName(result);
+
+        if (!isBlueBoxDevice(deviceName)) {
+          return;
+        }
+
         const device = mapScanResult(result);
         devicesById.set(device.id, device);
       },

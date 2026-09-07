@@ -9,6 +9,8 @@ export class MockBluetoothService implements BluetoothService {
   }
 
   async scanDevices(): Promise<BluetoothDevice[]> {
+    // Web / preview BLE simulation: returns empty unless devices are broadcasting
+    await new Promise((resolve) => setTimeout(resolve, 800));
     return [];
   }
 

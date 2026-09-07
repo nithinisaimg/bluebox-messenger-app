@@ -7,9 +7,7 @@ import { MockBluetoothService } from "./MockBluetoothService";
 export function useBluetooth() {
   const service = useMemo(
     () =>
-      Capacitor.isNativePlatform()
-        ? new CapacitorBluetoothService()
-        : new MockBluetoothService(),
+      Capacitor.isNativePlatform() ? new CapacitorBluetoothService() : new MockBluetoothService(),
     [],
   );
 
@@ -27,9 +25,7 @@ export function useBluetooth() {
       setDevices(nearbyDevices);
     } catch (scanError) {
       setError(
-        scanError instanceof Error
-          ? scanError.message
-          : "Unable to scan Bluetooth devices.",
+        scanError instanceof Error ? scanError.message : "Unable to scan Bluetooth devices.",
       );
       setDevices([]);
     } finally {
@@ -42,9 +38,7 @@ export function useBluetooth() {
 
     setDevices((currentDevices) =>
       currentDevices.map((device) =>
-        device.id === deviceId
-          ? { ...device, connected: true, status: "connected" }
-          : device,
+        device.id === deviceId ? { ...device, connected: true, status: "connected" } : device,
       ),
     );
   }

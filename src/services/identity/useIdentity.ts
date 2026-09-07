@@ -18,9 +18,7 @@ export function useIdentity() {
     }
   }
 
-  async function updateIdentity(
-    updates: Parameters<LocalIdentityService["updateIdentity"]>[0],
-  ) {
+  async function updateIdentity(updates: Parameters<LocalIdentityService["updateIdentity"]>[0]) {
     const updatedIdentity = await service.updateIdentity(updates);
     setIdentity(updatedIdentity);
     return updatedIdentity;

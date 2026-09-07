@@ -52,9 +52,5 @@ export function StatusDot({
             ? "bg-white/70 animate-pulse"
             : "bg-white/25";
 
-  return (
-    <span
-      className={cn("inline-block h-2 w-2 rounded-full", color, className)}
-    />
-  );
+  return <span className={cn("inline-block h-2 w-2 rounded-full", color, className)} />;
 }

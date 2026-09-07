@@ -3,6 +3,8 @@ export interface BlueBoxIdentity {
   displayName: string;
   bluetoothName: string;
   status: string;
+  avatarId?: string;
+  customAvatar?: string;
   createdAt: string;
   updatedAt: string;
 }

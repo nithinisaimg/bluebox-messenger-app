@@ -53,7 +53,7 @@ function NearbyScreen() {
   const recentDevices = devices.slice(0, 3);
 
   return (
-    <div className="relative px-6 pb-28 pt-2">
+    <div className="relative w-full max-w-full overflow-x-hidden px-4 sm:px-6 pb-28 pt-2">
       <ScreenHeader
         eyebrow={isScanning ? "Bluetooth · Scanning" : "Bluetooth · Ready"}
         title="Nearby Devices"
@@ -70,9 +70,7 @@ function NearbyScreen() {
             className="rounded-full border border-border bg-card p-2 text-muted-foreground hover:text-foreground disabled:opacity-60"
             aria-label="Refresh"
           >
-            <RotateCw
-              className={isScanning ? "h-4 w-4 animate-spin" : "h-4 w-4"}
-            />
+            <RotateCw className={isScanning ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
           </button>
         }
       />
@@ -217,26 +215,19 @@ function DebugPanel({
 
 function EmptyNearby({ isScanning }: { isScanning: boolean }) {
   return (
-    <div className="rounded-2xl border border-dashed border-border bg-card/60 p-5 text-center">
-      <Bluetooth className="mx-auto mb-3 h-6 w-6 text-muted-foreground" />
+    <div className="rounded-2xl border border-dashed border-border bg-card/60 p-6 text-center shadow-e1">
+      <Bluetooth className="mx-auto mb-3 h-6 w-6 text-white/70 animate-pulse" />
       <p className="text-sm font-medium">
-        {isScanning ? "Looking for devices..." : "No nearby devices found"}
+        {isScanning ? "Scanning for nearby devices…" : "No devices found in range"}
       </p>
-      <p className="mt-1 text-xs text-muted-foreground">
-        For now, BlueBox can detect BLE devices. Two-phone BlueBox discovery
-        will need advertising enabled next.
+      <p className="mt-1 text-xs text-muted-foreground max-w-xs mx-auto">
+        Make sure Bluetooth is turned on and other devices have BlueBox open within range.
       </p>
     </div>
   );
 }
 
-function Section({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mb-6">
       <h2 className="mb-3 text-[11px] uppercase tracking-[0.24em] text-muted-foreground">

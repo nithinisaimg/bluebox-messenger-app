@@ -1,20 +1,9 @@
 export type BluetoothSignal = "excellent" | "good" | "fair" | "weak";
 
 export type BluetoothDeviceStatus =
-  | "online"
-  | "offline"
-  | "connecting"
-  | "connected"
-  | "away"
-  | "busy"
-  | "dnd";
+  "online" | "offline" | "connecting" | "connected" | "away" | "busy" | "dnd";
 
-export type BluetoothDeviceType =
-  | "phone"
-  | "laptop"
-  | "tablet"
-  | "watch"
-  | "headphones";
+export type BluetoothDeviceType = "phone" | "laptop" | "tablet" | "watch" | "headphones";
 
 export interface BluetoothDevice {
   id: string;

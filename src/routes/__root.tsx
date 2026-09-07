@@ -77,12 +77,28 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      {
+        name: "viewport",
+        content:
+          "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover",
+      },
+      { name: "theme-color", content: "#0a0a0a" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { title: "BlueBox — Offline Bluetooth Messenger" },
-      { name: "description", content: "BlueBox is a premium offline-first Bluetooth messenger. Chat, share files, and connect with nearby devices — no internet required." },
+      {
+        name: "description",
+        content:
+          "BlueBox is a premium offline-first Bluetooth messenger. Chat, share files, and connect with nearby devices — no internet required.",
+      },
       { name: "author", content: "BlueBox" },
       { property: "og:title", content: "BlueBox — Offline Bluetooth Messenger" },
-      { property: "og:description", content: "Premium offline-first Bluetooth messaging. Chat, share files, and connect with nearby devices." },
+      {
+        property: "og:description",
+        content:
+          "Premium offline-first Bluetooth messaging. Chat, share files, and connect with nearby devices.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -93,8 +109,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" } as any,
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,
