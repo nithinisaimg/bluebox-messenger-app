@@ -740,16 +740,6 @@ Do not include any backend logic or API integrations.
 
 The output should resemble a polished production application with realistic interactions, placeholders, transitions, and sample content, ready for backend integration in the next development phase.
 
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/3fa7eadb-b1e3-4685-b8df-6269f7550dca).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
 ## Development
 
 Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).

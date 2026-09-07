@@ -1,12 +1,8 @@
-<!-- LOVABLE:BEGIN -->
+# BlueBox Messenger Development Guidelines
 
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
+This is an offline-first Bluetooth messenger application with React, TanStack, TailwindCSS, and Capacitor Android support.
 
-<!-- LOVABLE:END -->
+- Keep git history clean and descriptive.
+- Preserve mobile responsiveness and zero-horizontal-scroll layout constraints.
+- Maintain offline Bluetooth service compatibility and local persistent stores.
+
