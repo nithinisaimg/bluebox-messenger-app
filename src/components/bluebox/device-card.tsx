@@ -10,6 +10,9 @@ import {
   Plug,
   Lock,
   Loader2,
+  Bluetooth,
+  Radio,
+  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 import type { BluetoothDevice } from "@/services/bluetooth/BluetoothTypes";
@@ -35,7 +38,8 @@ export function DeviceCard({
   onConnect?: (deviceId: string) => Promise<void>;
 }) {
   const navigate = useNavigate();
-  const Icon = iconMap[device.type];
+  const Icon = iconMap[device.type] || Smartphone;
+  const [showInfo, setShowInfo] = useState(false);
   const [state, setState] = useState<"idle" | "connecting" | "connected">(
     device.connected ? "connected" : "idle",
   );
@@ -79,14 +83,20 @@ export function DeviceCard({
   return (
     <article
       className={cn(
-        "press group rounded-card border border-border bg-card p-4 shadow-e1",
-        "hover:border-white/20 hover:shadow-e2",
+        "press group relative rounded-card border border-border bg-card p-4 shadow-e1 transition-all",
+        "hover:border-white/25 hover:shadow-e2",
+        device.isBlueBox && "border-white/20",
       )}
     >
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3.5">
         <div className="relative shrink-0">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted transition-transform duration-300 group-hover:scale-105">
-            <Icon className="h-5 w-5" strokeWidth={1.5} />
+          <div
+            className={cn(
+              "flex h-12 w-12 items-center justify-center rounded-2xl bg-muted transition-transform duration-300 group-hover:scale-105",
+              device.isBlueBox && "border border-white/20 bg-white/5 text-foreground",
+            )}
+          >
+            <Icon className="h-5 w-5" strokeWidth={1.6} />
           </div>
           <StatusDot
             status={state === "connecting" ? "connecting" : device.status}
@@ -95,53 +105,118 @@ export function DeviceCard({
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <p className="truncate text-sm font-medium">{device.userName}</p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <p className="truncate text-sm font-medium text-foreground">{device.userName}</p>
+
+            {/* Monochrome Bluetooth ON Badge */}
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[9px] font-medium text-foreground">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-60" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-white" />
+              </span>
+              Bluetooth ON
+            </span>
+
+            {device.isBlueBox && (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/20 bg-white/10 px-1.5 py-0.5 text-[9px] font-medium text-foreground">
+                <Sparkles className="h-2.5 w-2.5 text-muted-foreground" /> Peer
+              </span>
+            )}
+
             {state === "connected" && (
-              <span className="animate-pop-in inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-muted-foreground">
+              <span className="animate-pop-in inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-950/40 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-emerald-300">
                 <Plug className="h-2.5 w-2.5" /> Live
               </span>
             )}
           </div>
 
-          <p className="truncate text-xs text-muted-foreground">
-            {device.deviceName} · {device.lastSeen}
-          </p>
+          <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+            <span className="truncate">{device.deviceName}</span>
+            <span>·</span>
+            {device.distanceEstimate && (
+              <>
+                <span className="font-mono text-[11px] text-foreground/80">{device.distanceEstimate}</span>
+                <span>·</span>
+              </>
+            )}
+            <span>{device.lastSeen}</span>
+          </div>
         </div>
 
         <div className="flex shrink-0 flex-col items-end gap-1.5">
           <SignalBars bars={device.signalBars} animated={state === "connecting"} />
           <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-            <Lock className="h-2.5 w-2.5" aria-hidden />
+            <Lock className="h-2.5 w-2.5 text-muted-foreground" aria-hidden />
             <Battery className="h-3 w-3" aria-hidden />
             <span aria-label={`Battery ${device.battery} percent`}>{device.battery}%</span>
           </div>
         </div>
       </div>
 
+      {showInfo && (
+        <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.02] p-3 text-[11px] text-muted-foreground animate-fade-up">
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <span className="text-muted-foreground/80">Bluetooth Address:</span>
+              <p className="font-mono text-foreground">{device.address || "Unknown"}</p>
+            </div>
+            <div>
+              <span className="text-muted-foreground/80">RF Signal (RSSI):</span>
+              <p className="font-mono text-foreground">{device.rssi ? `${device.rssi} dBm` : "N/A"}</p>
+            </div>
+            <div>
+              <span className="text-muted-foreground/80">Radio Spectrum:</span>
+              <p className="font-mono text-foreground">{device.frequency || "2.4 GHz BLE"}</p>
+            </div>
+            <div>
+              <span className="text-muted-foreground/80">Proximity:</span>
+              <p className="font-mono text-foreground">{device.distanceEstimate || "Nearby"}</p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {!compact && (
-        <div className="mt-4 flex items-center gap-2">
+        <div className="mt-3 flex items-center gap-2">
           <button
             onClick={connect}
             aria-busy={state === "connecting"}
             className={cn(
-              "press focus-ring flex flex-1 items-center justify-center gap-2 rounded-btn px-3 py-2.5 text-xs font-medium",
+              "press focus-ring flex flex-1 items-center justify-center gap-2 rounded-btn px-3 py-2.5 text-xs font-medium transition-all shadow-e1",
               state === "connected"
                 ? "bg-muted text-foreground hover:bg-accent"
                 : "bg-primary text-primary-foreground hover:opacity-90",
               state === "connecting" && "opacity-80",
             )}
           >
-            {state === "connecting" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            {state === "connecting"
-              ? "Connecting…"
-              : state === "connected"
-                ? "Open Chat"
-                : "Connect"}
+            {state === "connecting" ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <span>Connecting BLE…</span>
+              </>
+            ) : state === "connected" ? (
+              <>
+                <Plug className="h-3.5 w-3.5" />
+                <span>Open Chat</span>
+              </>
+            ) : device.isBlueBox ? (
+              <>
+                <Bluetooth className="h-3.5 w-3.5" />
+                <span>Connect & Chat</span>
+              </>
+            ) : (
+              <>
+                <Radio className="h-3.5 w-3.5" />
+                <span>Pair / Connect</span>
+              </>
+            )}
           </button>
 
-          <button className="press focus-ring rounded-btn border border-border px-3 py-2.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground">
-            Info
+          <button
+            onClick={() => setShowInfo((prev) => !prev)}
+            className="press-pill focus-ring rounded-btn border border-border px-3.5 py-2.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            {showInfo ? "Hide" : "Details"}
           </button>
         </div>
       )}

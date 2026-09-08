@@ -51,7 +51,7 @@ function SettingsScreen() {
       <button
         type="button"
         onClick={() => navigate({ to: "/app/profile" })}
-        className="mb-6 flex w-full items-center gap-4 rounded-2xl border border-border bg-card p-4 text-left transition-colors hover:bg-muted/40"
+        className="press-card mb-6 flex w-full items-center gap-4 rounded-2xl border border-border bg-card p-4 text-left shadow-e1 hover:border-white/20"
       >
         <UserAvatar
           avatarId={identity?.avatarId}

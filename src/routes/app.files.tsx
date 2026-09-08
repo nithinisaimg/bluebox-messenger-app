@@ -101,7 +101,7 @@ function FilesScreen() {
               aria-selected={filter === f}
               onClick={() => setFilter(f)}
               className={cn(
-                "press focus-ring rounded-btn px-2 py-2 text-xs font-medium",
+                "press-pill focus-ring rounded-full px-2 py-2 text-xs font-medium transition-colors",
                 filter === f
                   ? "bg-foreground text-background shadow-e1"
                   : "border border-border bg-card text-muted-foreground hover:text-foreground",

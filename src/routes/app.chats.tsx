@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Search, Plus, Pin, MessageSquare, Radar, X } from "lucide-react";
+import { Search, Plus, Pin, MessageSquare, Radar, X, BellOff, ShieldCheck } from "lucide-react";
 import { ScreenHeader } from "@/components/bluebox/screen-header";
 import { StatusDot } from "@/components/bluebox/signal";
 import { EmptyState } from "@/components/bluebox/empty-state";
@@ -33,9 +33,21 @@ function ChatsScreen() {
   const [showNewChatDialog, setShowNewChatDialog] = useState(false);
   const [peerNameInput, setPeerNameInput] = useState("");
 
-  const filteredChats = chats.filter((c) =>
-    c.name.toLowerCase().includes(searchQuery.trim().toLowerCase()),
-  );
+  const sortedChats = [...chats].sort((a, b) => {
+    const aPinned = a.settings?.pinned ?? a.pinned ?? false;
+    const bPinned = b.settings?.pinned ?? b.pinned ?? false;
+    if (aPinned && !bPinned) return -1;
+    if (!aPinned && bPinned) return 1;
+    return 0;
+  });
+
+  const filteredChats = sortedChats.filter((c) => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return true;
+    const primary = (c.settings?.customNickname || "").toLowerCase();
+    const original = c.name.toLowerCase();
+    return primary.includes(query) || original.includes(query);
+  });
 
   const handleCreateChat = (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,7 +130,7 @@ function ChatsScreen() {
               <Link
                 to="/chat/$id"
                 params={{ id: c.id }}
-                className="flex items-center gap-3 rounded-2xl border border-transparent px-3 py-3 transition-colors hover:border-border hover:bg-card"
+                className="press flex items-center gap-3 rounded-2xl border border-transparent px-3.5 py-3 transition-all hover:border-border hover:bg-card"
               >
                 <div className="relative">
                   <UserAvatar avatarId={c.avatarId} name={c.name} size="md" />
@@ -128,9 +140,19 @@ function ChatsScreen() {
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <p className="truncate text-sm font-medium">{c.name}</p>
-                    {c.pinned && <Pin className="h-3 w-3 text-muted-foreground" />}
+                  <div className="flex items-center gap-1.5">
+                    <p className="truncate text-sm font-medium">
+                      {c.settings?.customNickname?.trim() || c.name}
+                    </p>
+                    {(c.settings?.pinned ?? c.pinned) && (
+                      <Pin className="h-3 w-3 text-muted-foreground shrink-0" />
+                    )}
+                    {c.settings?.muted && (
+                      <BellOff className="h-3 w-3 text-muted-foreground shrink-0" />
+                    )}
+                    {c.settings?.isVerified && (
+                      <ShieldCheck className="h-3 w-3 text-white shrink-0" />
+                    )}
                   </div>
                   <p
                     className={cn(
@@ -186,7 +208,7 @@ function ChatsScreen() {
       {/* Floating Action Button */}
       <button
         onClick={() => setShowNewChatDialog(true)}
-        className="press focus-ring fixed bottom-24 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-e4 hover:scale-[1.03]"
+        className="press focus-ring fixed bottom-24 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-e4 hover:scale-[1.05]"
         aria-label="New chat"
       >
         <Plus className="h-6 w-6" />
@@ -194,13 +216,13 @@ function ChatsScreen() {
 
       {/* New Chat Modal Dialog */}
       {showNewChatDialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-fade-in">
-          <div className="w-full max-w-sm rounded-card border border-border bg-card p-6 shadow-e4 animate-scale-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-fade-in">
+          <div className="w-full max-w-sm rounded-card border border-border bg-card p-6 shadow-e4 animate-modal-in">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-semibold">Start New Chat</h3>
               <button
                 onClick={() => setShowNewChatDialog(false)}
-                className="press rounded-full p-1 text-muted-foreground hover:text-foreground"
+                className="press-pill rounded-full p-1 text-muted-foreground hover:text-foreground"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -223,7 +245,7 @@ function ChatsScreen() {
                 <button
                   type="button"
                   onClick={() => setShowNewChatDialog(false)}
-                  className="press rounded-xl px-4 py-2 text-xs font-medium text-muted-foreground hover:bg-muted"
+                  className="press-pill rounded-xl px-4 py-2 text-xs font-medium text-muted-foreground hover:bg-muted"
                 >
                   Cancel
                 </button>

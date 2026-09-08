@@ -6,7 +6,7 @@ Project Overview
 
 Create a modern, premium, offline-first Bluetooth messaging application named BlueBox.
 
-This is only the frontend/UI. Do not implement backend logic, Bluetooth APIs, databases, or networking. Every interactive feature should use realistic mock data and placeholder functionality.
+This application features an offline-first Bluetooth messaging architecture. Offline device discovery, mesh conversations, and file transfers operate directly on-device without mock users or internet dependency.
 
 The application should look like a production-ready messaging app similar to WhatsApp, Telegram, or Discord, but designed specifically for offline Bluetooth communication.
 
@@ -130,7 +130,7 @@ Search nearby devices...
 
 Bluetooth scanning animation.
 
-Mock nearby devices displayed as cards.
+Nearby devices with Bluetooth turned ON displayed as cards.
 
 Each card contains:
 
@@ -243,6 +243,18 @@ Create UI support for:
 Private Messaging
 
 Group Messaging
+
+Individual Chat Settings:
+• Custom Contact Nicknames / Aliases
+• Mute Notifications Switch
+• Pin / Unpin Conversation
+• Disappearing Messages (Off, 24 Hours, 7 Days)
+• Bluetooth Safety Number / Key Verification
+• Bluetooth Hardware MAC Display
+• Export Chat Transcript (.txt)
+• Clear Conversation History
+• Block / Ignore Bluetooth Device
+• Delete Conversation
 
 Pinned Messages
 

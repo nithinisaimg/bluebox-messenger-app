@@ -115,13 +115,13 @@ function GroupsScreen() {
 
       {/* Create Group Modal Dialog */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-fade-in">
-          <div className="w-full max-w-sm rounded-card border border-border bg-card p-6 shadow-e4 animate-scale-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 animate-fade-in">
+          <div className="w-full max-w-sm rounded-card border border-border bg-card p-6 shadow-e4 animate-modal-in">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-semibold">Create Mesh Group</h3>
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="press rounded-full p-1 text-muted-foreground hover:text-foreground"
+                className="press-pill rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
               >
                 <X className="h-4 w-4" />
               </button>

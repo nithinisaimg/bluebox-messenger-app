@@ -75,11 +75,11 @@ function PermissionsScreen() {
             return (
               <li
                 key={permission.id}
-                className="animate-fade-up rounded-2xl border border-border bg-card p-4"
+                className="animate-fade-up press-card rounded-2xl border border-border bg-card p-4 shadow-e1 hover:border-white/20"
                 style={{ animationDelay: `${index * 60}ms` }}
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
                     <Icon className="h-5 w-5" strokeWidth={1.5} />
                   </div>
 
@@ -92,10 +92,10 @@ function PermissionsScreen() {
                     onClick={() => requestPermission(permission.id)}
                     disabled={loading || granted}
                     className={cn(
-                      "shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-70",
+                      "press-pill shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-70",
                       granted
-                        ? "border-transparent bg-primary text-primary-foreground"
-                        : "border-border bg-transparent hover:bg-muted",
+                        ? "border-transparent bg-primary text-primary-foreground shadow-e1"
+                        : "border-border bg-transparent hover:bg-muted text-foreground",
                     )}
                   >
                     {loading ? (
@@ -105,7 +105,7 @@ function PermissionsScreen() {
                       </span>
                     ) : granted ? (
                       <span className="flex items-center gap-1">
-                        <Check className="h-3 w-3" />
+                        <Check className="h-3.5 w-3.5 animate-check-spring" />
                         Granted
                       </span>
                     ) : (
@@ -121,14 +121,14 @@ function PermissionsScreen() {
         <Link
           to="/app/nearby"
           className={cn(
-            "group inline-flex items-center justify-between rounded-2xl px-5 py-4 text-sm font-medium transition-all",
+            "group press focus-ring inline-flex items-center justify-between rounded-2xl px-5 py-4 text-sm font-medium transition-all",
             allGranted
-              ? "bg-primary text-primary-foreground shadow-[0_10px_40px_-10px_rgba(255,255,255,0.4)]"
-              : "bg-muted text-muted-foreground",
+              ? "bg-primary text-primary-foreground shadow-[0_10px_40px_-10px_rgba(255,255,255,0.4)] hover:shadow-e4"
+              : "bg-muted text-muted-foreground pointer-events-none opacity-60",
           )}
         >
           <span>Continue</span>
-          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </Link>
 
         <p className="text-center text-[11px] text-muted-foreground">

@@ -34,19 +34,19 @@ function AppLayout() {
                 to={t.to}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "press focus-ring relative flex flex-1 flex-col items-center gap-1 rounded-btn px-2 py-2 text-[10px] font-medium",
+                  "press-pill focus-ring relative flex flex-1 flex-col items-center gap-1 rounded-btn px-2 py-2 text-[10px] font-medium transition-all duration-200",
                   active
-                    ? "bg-foreground text-background shadow-e1"
+                    ? "bg-white text-black font-semibold shadow-e2"
                     : "text-muted-foreground hover:bg-white/5 hover:text-foreground",
                 )}
                 aria-label={t.label}
               >
                 <t.icon
                   className={cn(
-                    "h-5 w-5 transition-transform duration-300",
-                    active ? "-translate-y-px scale-110" : "scale-100",
+                    "h-5 w-5 transition-transform duration-250 ease-out",
+                    active ? "-translate-y-0.5 scale-110" : "scale-100",
                   )}
-                  strokeWidth={active ? 2 : 1.6}
+                  strokeWidth={active ? 2.2 : 1.6}
                 />
                 <span className="tracking-wide">{t.label}</span>
               </Link>

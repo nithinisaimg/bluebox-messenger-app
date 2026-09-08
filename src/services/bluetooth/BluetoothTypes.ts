@@ -19,4 +19,10 @@ export interface BluetoothDevice {
   avatarInitials: string;
   connected?: boolean;
   connectedSince?: string;
+  bluetoothOn?: boolean;
+  isBlueBox?: boolean;
+  rssi?: number;
+  distanceEstimate?: string;
+  frequency?: string;
 }
+

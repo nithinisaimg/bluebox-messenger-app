@@ -1,7 +1,17 @@
 import { useState, useEffect } from "react";
-import type { DeviceStatus } from "@/lib/mock-data";
-
+import type { BluetoothDeviceStatus as DeviceStatus } from "../bluetooth/BluetoothTypes";
 import { AVATAR_PRESETS } from "../identity/avatarPresets";
+
+export interface ChatSettings {
+  muted?: boolean;
+  pinned?: boolean;
+  disappearingTimer?: "off" | "24h" | "7d";
+  customNickname?: string;
+  isVerified?: boolean;
+  isBlocked?: boolean;
+  peerAddress?: string;
+  safetyNumber?: string;
+}
 
 export interface ChatItem {
   id: string;
@@ -15,6 +25,7 @@ export interface ChatItem {
   typing?: boolean;
   pinned?: boolean;
   peerId?: string;
+  settings?: ChatSettings;
 }
 
 export interface MessageItem {
@@ -61,6 +72,37 @@ const STORAGE_KEYS = {
   FILES: "bluebox.files",
 } as const;
 
+// Set of legacy mock user names to guarantee complete removal
+const MOCK_USER_NAMES = new Set([
+  "aria nakamura",
+  "marcus chen",
+  "sofia rossi",
+  "ren adeyemi",
+  "elena volkov",
+  "kai winter",
+  "david chen",
+  "sarah jenkins",
+  "maya lin",
+]);
+
+function isMockChat(chat: ChatItem): boolean {
+  if (!chat || !chat.name) return true;
+  const lower = chat.name.trim().toLowerCase();
+  if (MOCK_USER_NAMES.has(lower)) return true;
+  if (chat.id?.startsWith("mock-") || chat.id?.startsWith("demo-")) return true;
+  return false;
+}
+
+function generateSafetyNumber(id: string): string {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) {
+    hash = (hash << 5) - hash + id.charCodeAt(i);
+    hash |= 0;
+  }
+  const abs = Math.abs(hash).toString().padStart(16, "8392");
+  return `${abs.slice(0, 4)} ${abs.slice(4, 8)} ${abs.slice(8, 12)} ${abs.slice(12, 16)}`;
+}
+
 function loadFromStorage<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
   try {
@@ -83,7 +125,28 @@ function saveToStorage<T>(key: string, data: T): void {
 
 export const chatStore = {
   getChats(): ChatItem[] {
-    return loadFromStorage<ChatItem[]>(STORAGE_KEYS.CHATS, []);
+    const raw = loadFromStorage<ChatItem[]>(STORAGE_KEYS.CHATS, []);
+    // Filter out any mock users
+    const validChats = raw.filter((c) => !isMockChat(c));
+
+    // If any mock users were stripped, persist the cleaned list back to storage
+    if (validChats.length !== raw.length) {
+      saveToStorage(STORAGE_KEYS.CHATS, validChats);
+      // Also clean up messages from mock chats
+      const allMsgs = loadFromStorage<Record<string, MessageItem[]>>(STORAGE_KEYS.MESSAGES, {});
+      let msgsCleaned = false;
+      for (const rawChat of raw) {
+        if (isMockChat(rawChat) && allMsgs[rawChat.id]) {
+          delete allMsgs[rawChat.id];
+          msgsCleaned = true;
+        }
+      }
+      if (msgsCleaned) {
+        saveToStorage(STORAGE_KEYS.MESSAGES, allMsgs);
+      }
+    }
+
+    return validChats;
   },
 
   getChatById(id: string): ChatItem | undefined {
@@ -110,9 +173,14 @@ export const chatStore = {
       .split("")
       .reduce((acc, c) => acc + c.charCodeAt(0), 0);
     const avatarId = AVATAR_PRESETS[Math.abs(hash) % AVATAR_PRESETS.length].id;
+    const chatId = peer.id ?? `chat-${Date.now()}`;
+
+    // Deterministic mock Bluetooth MAC address
+    const hex = Math.abs(hash).toString(16).padStart(6, "a").slice(0, 6);
+    const peerAddress = `4A:${hex.slice(0, 2).toUpperCase()}:${hex.slice(2, 4).toUpperCase()}:${hex.slice(4, 6).toUpperCase()}:DE:01`;
 
     const newChat: ChatItem = {
-      id: peer.id ?? `chat-${Date.now()}`,
+      id: chatId,
       name: peer.name,
       initials,
       avatarId,
@@ -121,10 +189,117 @@ export const chatStore = {
       time: "Just now",
       unread: 0,
       peerId: peer.peerId,
+      settings: {
+        muted: false,
+        pinned: false,
+        disappearingTimer: "off",
+        customNickname: "",
+        isVerified: false,
+        isBlocked: false,
+        peerAddress,
+        safetyNumber: generateSafetyNumber(chatId),
+      },
     };
 
     saveToStorage(STORAGE_KEYS.CHATS, [newChat, ...chats]);
     return newChat;
+  },
+
+  updateChatSettings(chatId: string, settings: Partial<ChatSettings>): ChatItem | undefined {
+    const chats = this.getChats();
+    let updatedChat: ChatItem | undefined;
+
+    const newChats = chats.map((c) => {
+      if (c.id === chatId) {
+        const mergedSettings = {
+          ...(c.settings || {}),
+          ...settings,
+        };
+        updatedChat = {
+          ...c,
+          pinned: mergedSettings.pinned ?? c.pinned,
+          settings: mergedSettings,
+        };
+        return updatedChat;
+      }
+      return c;
+    });
+
+    saveToStorage(STORAGE_KEYS.CHATS, newChats);
+    return updatedChat;
+  },
+
+  updateChatNickname(chatId: string, nickname: string): ChatItem | undefined {
+    return this.updateChatSettings(chatId, { customNickname: nickname.trim() });
+  },
+
+  togglePinChat(chatId: string): boolean {
+    const chat = this.getChatById(chatId);
+    if (!chat) return false;
+    const nextState = !(chat.settings?.pinned ?? chat.pinned);
+    this.updateChatSettings(chatId, { pinned: nextState });
+    return nextState;
+  },
+
+  toggleMuteChat(chatId: string): boolean {
+    const chat = this.getChatById(chatId);
+    if (!chat) return false;
+    const nextState = !(chat.settings?.muted ?? false);
+    this.updateChatSettings(chatId, { muted: nextState });
+    return nextState;
+  },
+
+  toggleBlockPeer(chatId: string): boolean {
+    const chat = this.getChatById(chatId);
+    if (!chat) return false;
+    const nextState = !(chat.settings?.isBlocked ?? false);
+    this.updateChatSettings(chatId, { isBlocked: nextState });
+    return nextState;
+  },
+
+  clearChatMessages(chatId: string): void {
+    const all = loadFromStorage<Record<string, MessageItem[]>>(STORAGE_KEYS.MESSAGES, {});
+    all[chatId] = [];
+    saveToStorage(STORAGE_KEYS.MESSAGES, all);
+
+    // Update last message in chat preview
+    const chats = this.getChats().map((c) =>
+      c.id === chatId ? { ...c, last: "No messages yet", unread: 0 } : c,
+    );
+    saveToStorage(STORAGE_KEYS.CHATS, chats);
+  },
+
+  deleteChat(chatId: string): void {
+    const chats = this.getChats().filter((c) => c.id !== chatId);
+    saveToStorage(STORAGE_KEYS.CHATS, chats);
+
+    const all = loadFromStorage<Record<string, MessageItem[]>>(STORAGE_KEYS.MESSAGES, {});
+    delete all[chatId];
+    saveToStorage(STORAGE_KEYS.MESSAGES, all);
+  },
+
+  exportChatHistory(chatId: string): string {
+    const chat = this.getChatById(chatId);
+    const messages = this.getMessages(chatId);
+    const peerName = chat?.settings?.customNickname || chat?.name || "Peer";
+
+    let transcript = `========================================\n`;
+    transcript += `BlueBox Offline Bluetooth Messenger Log\n`;
+    transcript += `Conversation with: ${peerName} (${chat?.name || "Unknown"})\n`;
+    transcript += `Hardware BLE Address: ${chat?.settings?.peerAddress || "Unknown"}\n`;
+    transcript += `Safety Number: ${chat?.settings?.safetyNumber || "N/A"}\n`;
+    transcript += `Exported: ${new Date().toLocaleString()}\n`;
+    transcript += `========================================\n\n`;
+
+    if (messages.length === 0) {
+      transcript += `[No messages exchanged]\n`;
+    } else {
+      for (const m of messages) {
+        transcript += `[${m.time}] ${m.sender}: ${m.text || ""}\n`;
+      }
+    }
+
+    return transcript;
   },
 
   getMessages(chatId: string): MessageItem[] {
@@ -256,5 +431,17 @@ export function useChatStore() {
     sendMessage: (chatId: string, text: string) => chatStore.sendMessage(chatId, text),
     createGroup: (name: string, description?: string) => chatStore.createGroup(name, description),
     addFile: (file: File) => chatStore.addFile(file),
+    updateChatSettings: (chatId: string, settings: Partial<ChatSettings>) =>
+      chatStore.updateChatSettings(chatId, settings),
+    updateChatNickname: (chatId: string, nickname: string) =>
+      chatStore.updateChatNickname(chatId, nickname),
+    togglePinChat: (chatId: string) => chatStore.togglePinChat(chatId),
+    toggleMuteChat: (chatId: string) => chatStore.toggleMuteChat(chatId),
+    toggleBlockPeer(chatId: string) {
+      return chatStore.toggleBlockPeer(chatId);
+    },
+    clearChatMessages: (chatId: string) => chatStore.clearChatMessages(chatId),
+    deleteChat: (chatId: string) => chatStore.deleteChat(chatId),
+    exportChatHistory: (chatId: string) => chatStore.exportChatHistory(chatId),
   };
 }

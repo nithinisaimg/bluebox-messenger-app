@@ -226,7 +226,7 @@ function ProfileScreen() {
                 <div className="relative">
                   <UserAvatar avatarId={preset.id} size="md" />
                   {isSelected && (
-                    <div className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-white text-black shadow-e1">
+                    <div className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-white text-black shadow-e1 animate-check-spring">
                       <Check className="h-2.5 w-2.5 stroke-[3]" />
                     </div>
                   )}
